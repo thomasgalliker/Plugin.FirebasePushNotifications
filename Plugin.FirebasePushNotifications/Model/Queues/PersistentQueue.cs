@@ -36,6 +36,7 @@ namespace Plugin.FirebasePushNotifications.Model.Queues
                 DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
                 ReferenceHandler = ReferenceHandler.IgnoreCycles,
                 PropertyNameCaseInsensitive = true,
+                Converters = { new ObjectJsonConverter() },
             };
 
             this.internalQueue = this.ReadQueueFile(this.fileInfo);
