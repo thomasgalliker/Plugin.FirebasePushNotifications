@@ -344,6 +344,33 @@ Android-specific options under `UseFirebasePushNotifications(o => o.Android.Noti
 To get an idea of how to use the `NotificationChannels` option, take a look at `MauiProgram.cs` in the sample app in
 this repository.
 
+#### Target a Specific Notification Channel
+
+Specify the ID of an existing notification channel in the FCM message. Both of the following variants are supported.
+If both are present, `data.channel_id` is used.
+
+```json
+{
+  "message": {
+    "token": "...",
+    "notification": { "title": "Title", "body": "Body" },
+    "android": { "notification": { "channel_id": "test_channel_1" } }
+  }
+}
+```
+
+```json
+{
+  "message": {
+    "token": "...",
+    "notification": { "title": "Title", "body": "Body" },
+    "data": { "channel_id": "test_channel_1" }
+  }
+}
+```
+
+If the channel does not exist, the default notification channel is used.
+
 #### Notification Channel Importance
 
 When your app (or this library) creates a notification channel, you must specify its importance (e.g., `Low`, `Default`,

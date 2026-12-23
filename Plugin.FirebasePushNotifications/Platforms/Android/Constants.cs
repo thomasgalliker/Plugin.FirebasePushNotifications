@@ -14,6 +14,7 @@
         public const string GcmNotificationTitleKey = "gcm.notification.title";
         public const string GcmNotificationBodyKey = "gcm.notification.body";
         public const string GcmNotificationClickActionKey = "gcm.notification.click_action";
+        public const string GcmNotificationAndroidChannelIdKey = "gcm.notification.android_channel_id";
         public const string TextKey = "text";
         public const string SubtitleKey = "subtitle";
         public const string MessageKey = "message";
@@ -41,6 +42,16 @@
             ClickActionKey,
             CategoryKey,
             GcmNotificationClickActionKey
+        };
+
+        /// <summary>
+        /// Data keys which can contain the notification channel ID, ordered by precedence:
+        /// The data payload ("data.channel_id") wins over the FCM notification ("android.notification.channel_id").
+        /// </summary>
+        public static readonly string[] ChannelIdKeys = new []
+        {
+            ChannelIdKey,
+            GcmNotificationAndroidChannelIdKey
         };
 
     }
