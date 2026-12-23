@@ -85,7 +85,7 @@ steps:
 - task: JavaToolInstaller@0
   displayName: "Install Java"
   inputs:
-    versionSpec: '11'
+    versionSpec: '17'
     jdkArchitectureOption: 'x64'
     jdkSourceOption: 'PreInstalled'
 
@@ -104,17 +104,20 @@ steps:
 - task: DownloadSecureFile@1
   name: GoogleServiceFileAndroid
   displayName: 'Download secure file google-services.json'
+  condition: and(succeeded(), ne(variables['System.PullRequest.IsFork'], 'True'))
   inputs:
     secureFile: 'google-services.json'
    
 - task: DownloadSecureFile@1
   name: GoogleServiceFileiOS
   displayName: 'Download secure file GoogleService-Info.plist'
+  condition: and(succeeded(), ne(variables['System.PullRequest.IsFork'], 'True'))
   inputs:
     secureFile: 'GoogleService-Info.plist'
 
 - task: CopyFiles@2
   displayName: 'Copy file google-services.json'
+  condition: and(succeeded(), ne(variables['System.PullRequest.IsFork'], 'True'))
   inputs:
     SourceFolder: '$(Agent.TempDirectory)'
     Contents: '$(GoogleServiceFileAndroid.secureFilePath)'
@@ -122,6 +125,7 @@ steps:
     
 - task: CopyFiles@2
   displayName: 'Copy file GoogleService-Info.plist'
+  condition: and(succeeded(), ne(variables['System.PullRequest.IsFork'], 'True'))
   inputs:
     SourceFolder: '$(Agent.TempDirectory)'
     Contents: '$(GoogleServiceFileiOS.secureFilePath)'
@@ -129,12 +133,22 @@ steps:
 
 - task: DotNetCoreCLI@2
   displayName: 'Build solution'
+  condition: and(succeeded(), ne(variables['System.PullRequest.IsFork'], 'True'))
   inputs:
     projects: '$(solution)'
     arguments: '--no-restore --configuration $(buildConfiguration)'
+
+- task: DotNetCoreCLI@2
+  displayName: 'Build solution'
+  condition: and(succeeded(), eq(variables['System.PullRequest.IsFork'], 'True'))
+  inputs:
+    projects: |
+      Plugin.FirebasePushNotifications/Plugin.FirebasePushNotifications.csproj
+      Tests/**/*.Tests.csproj
+    arguments: '--no-restore --configuration $(buildConfiguration)'
     
 - task: DotNetCoreCLI@2
-  displayName: 'Run UnitTests'
+  displayName: 'Run Unit Tests'
   inputs:
     command: test
     projects: '**/*.Tests.csproj'
