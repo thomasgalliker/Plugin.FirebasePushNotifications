@@ -25,7 +25,12 @@ namespace Plugin.FirebasePushNotifications.Internals
                 case JsonTokenType.False:
                     return false;
                 case JsonTokenType.Number:
-                    return reader.TryGetInt64(out var longValue) ? longValue : reader.GetDouble();
+                    if (reader.TryGetInt64(out var longValue))
+                    {
+                        return longValue;
+                    }
+
+                    return reader.GetDouble();
                 default:
                     return JsonElement.ParseValue(ref reader);
             }
