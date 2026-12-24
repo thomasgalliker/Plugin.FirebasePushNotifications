@@ -231,7 +231,7 @@ of push tokens.
 Use method `SubscribeTopicAsync` with the name of the topic.
 
 ```csharp
-this.firebasePushNotification.SubscribeTopicAsync("weather_updates");
+await this.firebasePushNotification.SubscribeTopicAsync("weather_updates");
 ```
 
 > [!IMPORTANT]
@@ -413,6 +413,10 @@ up-to-date [postman collection](<Docs/FCM Plugin.FirebasePushNotifications.postm
 ### Options
 
 > *to be documented*
+
+## Migration
+
+See [Migrate from 3.x to 4.0](Docs/Migration-4.0.md).
 
 ## Contribution
 
