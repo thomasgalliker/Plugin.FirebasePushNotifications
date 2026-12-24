@@ -20,14 +20,14 @@ namespace Plugin.FirebasePushNotifications.Platforms
         private const string ExtraToken = "token";
 
         private readonly ILogger logger;
-        private readonly IFirebasePushNotification firebasePushNotification;
+        private readonly FirebasePushNotificationManager firebasePushNotification;
         private readonly INotificationBuilder notificationBuilder;
 
         public PNFirebaseMessagingService()
         {
             this.logger = IPlatformApplication.Current.Services.GetService<ILogger<PNFirebaseMessagingService>>();
 
-            this.firebasePushNotification = IFirebasePushNotification.Current;
+            this.firebasePushNotification = (FirebasePushNotificationManager)IFirebasePushNotification.Current;
             this.notificationBuilder = IPlatformApplication.Current.Services.GetService<INotificationBuilder>();
         }
 
