@@ -326,6 +326,11 @@ namespace Plugin.FirebasePushNotifications.Platforms
                 }
             }
 
+            if (data.TryGetInt(Constants.GcmNotificationCountKey, out var notificationCount))
+            {
+                notificationBuilder.SetNumber(notificationCount);
+            }
+
             this.OnBuildNotification(notificationBuilder, data);
 
             var notificationManager = (NotificationManager)context.GetSystemService(Context.NotificationService);
