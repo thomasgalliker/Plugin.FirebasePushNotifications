@@ -1,4 +1,6 @@
-﻿using System.Diagnostics.CodeAnalysis;
+﻿using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
+using System.Runtime.Versioning;
 using Android.App;
 using Plugin.FirebasePushNotifications.Platforms.Channels;
 
@@ -70,10 +72,8 @@ namespace Plugin.FirebasePushNotifications
 
         /// <summary>
         /// Creates notification channels from given <paramref name="notificationChannelRequests"/>.
+        /// See also: <seealso cref="SetNotificationChannels"/>
         /// </summary>
-        /// <remarks>
-        /// If the <paramref name="notificationChannelRequests"/> already exist, they're updated.
-        /// </remarks>
         /// <param name="notificationChannelRequests">The notification channel requests.</param>
         void CreateNotificationChannels([NotNull] NotificationChannelRequest[] notificationChannelRequests);
 
@@ -103,6 +103,7 @@ namespace Plugin.FirebasePushNotifications
         /// Opens the notification channel settings for <paramref name="notificationChannelId"/>.
         /// </summary>
         /// <param name="notificationChannelId">The notification channel identifier.</param>
+        [SupportedOSPlatform("android26.0")]
         void OpenNotificationChannelSettings(string notificationChannelId);
     }
 }
