@@ -4,11 +4,11 @@ namespace Plugin.FirebasePushNotifications
 {
     public class FirebasePushNotificationActionEventArgs : FirebasePushNotificationDataEventArgs
     {
-        public FirebasePushNotificationActionEventArgs(IDictionary<string, object> data, NotificationAction notificationAction, NotificationCategoryType notificationCategoryType)
+        public FirebasePushNotificationActionEventArgs(IDictionary<string, object> data, NotificationAction action, NotificationCategoryType type)
             : base(data)
         {
-            this.Action = notificationAction;
-            this.Type = notificationCategoryType;
+            this.Action = action;
+            this.Type = type;
         }
 
         public NotificationAction Action { get; }
