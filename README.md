@@ -240,6 +240,7 @@ await this.firebasePushNotification.SubscribeTopicAsync("weather_updates");
 
 > [!IMPORTANT]
 > - Make sure you did run `RegisterForPushNotificationsAsync` before you subscribe to topics.
+> - iOS: Call `RegisterForPushNotificationsAsync` at every app start. Topic changes are deferred until then.
 > - Topic names are case-sensitive: Registrations for topic `"weather_updates"` will not receive messages targeted to topic `"Weather_Updates"`.
 
 #### Send Notifications to Topic Subscribers

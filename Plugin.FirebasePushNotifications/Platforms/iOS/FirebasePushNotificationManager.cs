@@ -456,6 +456,7 @@ namespace Plugin.FirebasePushNotifications.Platforms
 
             if (!HasApnsToken)
             {
+                this.logger.LogDebug($"SubscribeTopicAsync: topic=\"{topic}\" is deferred until the APNs token is available");
                 this.pendingTopics.Enqueue((topic, true));
                 return;
             }
@@ -481,6 +482,19 @@ namespace Plugin.FirebasePushNotifications.Platforms
         {
             var topics = this.SubscribedTopics.ToArray();
             this.logger.LogDebug($"UnsubscribeAllTopicsAsync: topics=[{string.Join(',', topics)}]");
+
+            if (!HasApnsToken)
+            {
+                this.logger.LogDebug("UnsubscribeAllTopicsAsync is deferred until the APNs token is available");
+                this.pendingTopics.Clear();
+
+                foreach (var topic in topics)
+                {
+                    this.pendingTopics.Enqueue((topic, false));
+                }
+
+                return;
+            }
 
             foreach (var topic in topics)
             {
@@ -521,6 +535,7 @@ namespace Plugin.FirebasePushNotifications.Platforms
 
             if (!HasApnsToken)
             {
+                this.logger.LogDebug($"UnsubscribeTopicAsync: topic=\"{topic}\" is deferred until the APNs token is available");
                 this.pendingTopics.Enqueue((topic, false));
                 return;
             }
