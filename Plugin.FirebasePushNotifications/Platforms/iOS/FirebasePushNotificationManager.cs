@@ -22,6 +22,8 @@ namespace Plugin.FirebasePushNotifications.Platforms
         private readonly NotificationRateLimiter willPresentNotificationRateLimiter = new NotificationRateLimiter();
         private bool disposed;
         private MessagingDelegateImpl messagingDelegate;
+        private bool isRegisteringAtAppStart;
+        private bool isDequeuingPendingTopics;
 
         internal FirebasePushNotificationManager(
             ILogger<FirebasePushNotificationManager> logger,
@@ -164,6 +166,28 @@ namespace Plugin.FirebasePushNotifications.Platforms
                 this.messagingDelegate = new MessagingDelegateImpl((_, fcmToken) => this.DidReceiveRegistrationToken(fcmToken));
                 firebaseMessaging.Delegate = this.messagingDelegate;
             }
+
+            this.RegisterForRemoteNotificationsIfPreviouslyRegistered();
+        }
+
+        /// <summary>
+        /// The APNs token is not persisted by Firebase. It has to be requested at every app start,
+        /// otherwise topics cannot be subscribed or unsubscribed.
+        /// </summary>
+        private void RegisterForRemoteNotificationsIfPreviouslyRegistered()
+        {
+            var token = this.preferences.Get<string>(Constants.Preferences.TokenKey);
+            if (string.IsNullOrEmpty(token))
+            {
+                return;
+            }
+
+            this.logger.LogDebug("RegisterForRemoteNotificationsIfPreviouslyRegistered");
+
+            this.isRegisteringAtAppStart = true;
+
+            var application = UIApplication.SharedApplication;
+            application.BeginInvokeOnMainThread(application.RegisterForRemoteNotifications);
         }
 
         private void InitializeFirebaseAppFromServiceFile()
@@ -293,12 +317,21 @@ namespace Plugin.FirebasePushNotifications.Platforms
 
             Firebase.CloudMessaging.Messaging.SharedInstance.ApnsToken = deviceToken;
 
+            if (this.isRegisteringAtAppStart)
+            {
+                // Firebase already reports the FCM token at app start.
+                this.isRegisteringAtAppStart = false;
+                _ = this.TryDequeuePendingTopicsAsync();
+                return;
+            }
+
             this.DidReceiveRegistrationToken(Firebase.CloudMessaging.Messaging.SharedInstance.FcmToken);
         }
 
         /// <inheritdoc />
         public void FailedToRegisterForRemoteNotifications(NSError error)
         {
+            this.isRegisteringAtAppStart = false;
             this.logger.LogError(new NSErrorException(error), "FailedToRegisterForRemoteNotifications");
         }
 
@@ -617,21 +650,30 @@ namespace Plugin.FirebasePushNotifications.Platforms
 
         private async Task TryDequeuePendingTopicsAsync()
         {
-            if (!HasApnsToken)
+            if (!HasApnsToken || this.isDequeuingPendingTopics)
             {
                 return;
             }
 
-            while (this.pendingTopics.TryDequeue(out var pendingTopic))
+            this.isDequeuingPendingTopics = true;
+
+            try
             {
-                if (pendingTopic.Subscribe)
+                while (this.pendingTopics.TryDequeue(out var pendingTopic))
                 {
-                    await this.SubscribeTopicAsync(pendingTopic.Topic);
+                    if (pendingTopic.Subscribe)
+                    {
+                        await this.SubscribeTopicAsync(pendingTopic.Topic);
+                    }
+                    else
+                    {
+                        await this.UnsubscribeTopicAsync(pendingTopic.Topic);
+                    }
                 }
-                else
-                {
-                    await this.UnsubscribeTopicAsync(pendingTopic.Topic);
-                }
+            }
+            finally
+            {
+                this.isDequeuingPendingTopics = false;
             }
         }
 

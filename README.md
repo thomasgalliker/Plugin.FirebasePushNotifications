@@ -240,7 +240,7 @@ await this.firebasePushNotification.SubscribeTopicAsync("weather_updates");
 
 > [!IMPORTANT]
 > - Make sure you did run `RegisterForPushNotificationsAsync` before you subscribe to topics.
-> - iOS: Call `RegisterForPushNotificationsAsync` at every app start. Topic changes are deferred until then.
+> - iOS: Once registered, the plugin registers again at every app start. Topic changes are deferred until the registration is completed.
 > - Topic names are case-sensitive: Registrations for topic `"weather_updates"` will not receive messages targeted to topic `"Weather_Updates"`.
 
 #### Send Notifications to Topic Subscribers
@@ -410,10 +410,16 @@ are end-to-end tested with the MauiSampleApp using postman calls. You can find a
 up-to-date [postman collection](<Docs/FCM Plugin.FirebasePushNotifications.postman_collection.json>) in this repository.
 
 - Import the collection in postman.
-- Adjust the variables, especially the `project_id` and the `fcm_token` accordingly.
-- Get a Bearer authentication token either by selecting the Auth Type "Firebase Cloud Messaging API (Oauth 2.0)" or by
-  creating it manually via https://developers.google.com/oauthplayground (see
-  this [youtube video](https://www.youtube.com/watch?v=PYfpBwupoMQ)).
+- Set the collection variable `project_id` to the ID of your own Firebase project. It must be the same project as in
+  `google-services.json` and `GoogleService-Info.plist`.
+- Set the collection variable `fcm_token` to the token of your device. The MauiSampleApp can copy and share it.
+- Create an access token via https://developers.google.com/oauthplayground with the scope
+  `https://www.googleapis.com/auth/firebase.messaging` (see
+  this [youtube video](https://www.youtube.com/watch?v=PYfpBwupoMQ)) and set it in the collection variable
+  `bearer_token`. The access token expires after one hour.
+
+> [!IMPORTANT]
+> Remove the values of `bearer_token` and `fcm_token` before you export or share the collection.
 
 ### Options
 
