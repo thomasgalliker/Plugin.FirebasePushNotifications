@@ -2,6 +2,7 @@
 - Improved notification channel handling during app startup.
 - Android notifications are routed to the channel specified in android.notification.channel_id.
 - Data-only notifications are no longer displayed in the notification tray.
+- Android notifications without id or tag are displayed separately instead of replacing each other.
 - NotificationBuilder support for Android API 26 and below (where no notification channels are available).
 - OpenNotificationSettings now also works for Android API 26 and below.
 - Synchronized notification handling behavior between Android and iOS.

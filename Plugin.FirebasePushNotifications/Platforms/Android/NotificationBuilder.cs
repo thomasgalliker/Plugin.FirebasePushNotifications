@@ -125,10 +125,10 @@ namespace Plugin.FirebasePushNotifications.Platforms
                 extras.PutString(kvp.Key, kvp.Value.ToString());
             }
 
-            var notificationId = GetNotificationId(data);
+            var notificationTag = GetNotificationTag(data);
+            var notificationId = GetNotificationId(data, notificationTag);
             extras.PutInt(Constants.ActionNotificationIdKey, notificationId);
 
-            var notificationTag = GetNotificationTag(data);
             if (notificationTag != null)
             {
                 extras.PutString(Constants.ActionNotificationTagKey, notificationTag);
@@ -744,16 +744,26 @@ namespace Plugin.FirebasePushNotifications.Platforms
             return null;
         }
 
-        private static int GetNotificationId(IDictionary<string, object> data)
+        private static int GetNotificationId(IDictionary<string, object> data, string notificationTag)
         {
-            data.TryGetInt(Constants.IdKey, out var notificationId);
-            return notificationId;
+            if (data.TryGetInt(Constants.IdKey, out var notificationId))
+            {
+                return notificationId;
+            }
+
+            // Notifications with the same tag replace each other.
+            // Without id and tag, each notification is displayed separately.
+            return notificationTag != null ? 0 : Rng.NextInt();
         }
 
         private static string GetNotificationTag(IDictionary<string, object> data)
         {
-            data.TryGetString(Constants.NotificationTagKey, out var notificationTag);
-            return notificationTag;
+            if (data.TryGetString(Constants.NotificationTagKey, out var notificationTag))
+            {
+                return notificationTag;
+            }
+
+            return data.GetStringOrDefault(Constants.GcmNotificationTagKey);
         }
 
         private static NotificationImportance? GetNotificationImportance(IDictionary<string, object> data)

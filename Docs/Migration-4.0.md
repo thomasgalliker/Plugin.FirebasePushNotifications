@@ -43,5 +43,6 @@ Subscribed topics, notification categories and queued notifications stored by 3.
 - **`NotificationReceived` is also raised if a notification is displayed in the foreground.** In 3.x, the notification was either displayed or the event was raised.
 - **`priority` in the data payload takes precedence over the notification channel in the foreground.** Notifications with `high` or `max` are displayed, notifications with `default`, `low`, `min` or `none` are not. Without `priority`, notifications are displayed if the notification channel has high importance. A large icon is no longer sufficient, and `DefaultNotificationImportance = NotificationImportance.High` no longer affects an existing default notification channel.
 - **`android.notification.channel_id` is respected.** Notifications which were displayed in the default notification channel now use the specified channel.
+- **Notifications without `id` are displayed separately.** In 3.x, each notification replaced the previous one. To replace a notification, send the same `id` in the data payload or the same `android.notification.tag`.
 
 The README describes the [notification handling behavior](../README.md#notification-handling-behavior) in detail.
