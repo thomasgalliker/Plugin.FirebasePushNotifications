@@ -723,14 +723,23 @@ namespace Plugin.FirebasePushNotifications.Platforms
 
         private NotificationChannel GetNotificationChannel(IDictionary<string, object> data)
         {
-            NotificationChannel notificationChannel = null;
-
-            if (data.TryGetString(Constants.ChannelIdKey, out var channelId))
+            foreach (var channelIdKey in Constants.ChannelIdKeys)
             {
-                notificationChannel = this.notificationChannels.Channels.GetById(channelId);
+                if (!data.TryGetString(channelIdKey, out var channelId))
+                {
+                    continue;
+                }
+
+                var notificationChannel = this.notificationChannels.Channels.GetById(channelId);
+                if (notificationChannel != null)
+                {
+                    return notificationChannel;
+                }
+
+                this.logger.LogWarning($"Notification channel with Id={channelId} (Source: {channelIdKey}) does not exist.");
             }
 
-            return notificationChannel;
+            return null;
         }
 
         private static int GetNotificationId(IDictionary<string, object> data)

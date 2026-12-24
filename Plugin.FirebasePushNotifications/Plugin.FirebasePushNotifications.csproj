@@ -10,9 +10,9 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>disable</Nullable>
 		<IsPackable>true</IsPackable>
-    
 
-		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">12.2</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$(TargetFramework.Contains('net9.0-ios'))">13.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$(TargetFramework.Contains('net10.0-ios'))">15.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
 
 		<AppendTargetFrameworkToOutputPath>true</AppendTargetFrameworkToOutputPath>
@@ -55,10 +55,6 @@
   <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
-
-  <ItemGroup>
-		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
-	</ItemGroup>
   
 	<ItemGroup Condition="$(TargetFramework.Contains('net9.0'))">
 		<PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.9" />
@@ -69,8 +65,12 @@
 	</ItemGroup>
 
   <!--Platform-specific package references-->
-  <ItemGroup Condition="$(TargetFramework.Contains('-android'))">
-    <PackageReference Include="Xamarin.Firebase.Messaging" Version="125.0.0" />
+  <ItemGroup Condition="$(TargetFramework.Contains('net9.0-android'))">
+    <PackageReference Include="Xamarin.Firebase.Messaging" Version="124.0.1" />
+  </ItemGroup>
+
+  <ItemGroup Condition="$(TargetFramework.Contains('net10.0-android'))">
+    <PackageReference Include="Xamarin.Firebase.Messaging" Version="125.0.0.1" />
   </ItemGroup>
 
   <ItemGroup Condition="$(TargetFramework.Contains('net9.0-ios'))">    
@@ -78,7 +78,7 @@
   </ItemGroup>
 
   <ItemGroup Condition="$(TargetFramework.Contains('net10.0-ios'))">
-    <PackageReference Include="AdamE.Firebase.iOS.CloudMessaging" Version="12.5.0.4" />
+    <PackageReference Include="AdamE.Firebase.iOS.CloudMessaging" Version="12.19.3.2" />
   </ItemGroup>
 
 

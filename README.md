@@ -21,6 +21,17 @@ Use the following command to install Plugin.FirebasePushNotifications using NuGe
 
     PM> Install-Package Plugin.FirebasePushNotifications
 
+### Supported Platforms
+
+The minimum iOS version is defined by the Firebase SDK, which differs between .NET 9 (Firebase 11) and .NET 10 (Firebase 12).
+
+| Target framework | Minimum Android version | Minimum iOS version |
+|------------------|-------------------------|---------------------|
+| .NET 9           | 7.0 (API level 24)      | 13.0                |
+| .NET 10          | 7.0 (API level 24)      | 15.0                |
+
+Set `SupportedOSPlatformVersion` in the .csproj file of your app to these versions or higher.
+
 ## Setup
 
 ### Setup Firebase Push Notifications
@@ -220,7 +231,7 @@ of push tokens.
 Use method `SubscribeTopicAsync` with the name of the topic.
 
 ```csharp
-this.firebasePushNotification.SubscribeTopicAsync("weather_updates");
+await this.firebasePushNotification.SubscribeTopicAsync("weather_updates");
 ```
 
 > [!IMPORTANT]
@@ -344,6 +355,33 @@ Android-specific options under `UseFirebasePushNotifications(o => o.Android.Noti
 To get an idea of how to use the `NotificationChannels` option, take a look at `MauiProgram.cs` in the sample app in
 this repository.
 
+#### Target a Specific Notification Channel
+
+Specify the ID of an existing notification channel in the FCM message. Both of the following variants are supported.
+If both are present, `data.channel_id` is used.
+
+```json
+{
+  "message": {
+    "token": "...",
+    "notification": { "title": "Title", "body": "Body" },
+    "android": { "notification": { "channel_id": "test_channel_1" } }
+  }
+}
+```
+
+```json
+{
+  "message": {
+    "token": "...",
+    "notification": { "title": "Title", "body": "Body" },
+    "data": { "channel_id": "test_channel_1" }
+  }
+}
+```
+
+If the channel does not exist, the default notification channel is used.
+
 #### Notification Channel Importance
 
 When your app (or this library) creates a notification channel, you must specify its importance (e.g., `Low`, `Default`,
@@ -375,6 +413,10 @@ up-to-date [postman collection](<Docs/FCM Plugin.FirebasePushNotifications.postm
 ### Options
 
 > *to be documented*
+
+## Migration
+
+See [Migrate from 3.x to 4.0](Docs/Migration-4.0.md).
 
 ## Contribution
 

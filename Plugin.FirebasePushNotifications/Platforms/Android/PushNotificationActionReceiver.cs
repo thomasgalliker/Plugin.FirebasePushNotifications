@@ -25,7 +25,7 @@ namespace Plugin.FirebasePushNotifications.Platforms
                 var notificationCategoryId = extras.GetStringOrDefault(Constants.NotificationCategoryKey);
                 var notificationActionId = extras.GetStringOrDefault(Constants.NotificationActionId);
 
-                var firebasePushNotification = IFirebasePushNotification.Current;
+                var firebasePushNotification = (FirebasePushNotificationManager)IFirebasePushNotification.Current;
                 firebasePushNotification.HandleNotificationAction(extras, notificationCategoryId, notificationActionId, NotificationCategoryType.Default);
 
                 var notificationManager = context.GetSystemService(Context.NotificationService) as NotificationManager;

@@ -714,6 +714,45 @@
 						}
 					},
 					"response": []
+				},
+				{
+					"name": "Notification Message with android.notification.channel_id=test_channel_2",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"message\": {\r\n        \"token\": \"{{fcm_token}}\",\r\n        \"notification\": {\r\n            \"title\": \"Notification test_channel_2\",\r\n            \"body\": \"Notification to android.notification.channel_id=test_channel_2\"\r\n        },\r\n        \"android\": {\r\n            \"notification\": {\r\n                \"channel_id\": \"test_channel_2\"\r\n            }\r\n        }\r\n    }\r\n}"
+						},
+						"url": {
+							"raw": "https://fcm.googleapis.com/v1/projects/{{project_id}}/messages:send",
+							"protocol": "https",
+							"host": [
+								"fcm",
+								"googleapis",
+								"com"
+							],
+							"path": [
+								"v1",
+								"projects",
+								"{{project_id}}",
+								"messages:send"
+							],
+							"query": [
+								{
+									"key": "",
+									"value": null,
+									"disabled": true
+								}
+							]
+						}
+					},
+					"response": []
 				}
 			]
 		},
