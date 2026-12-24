@@ -16,6 +16,7 @@
         public const string GcmNotificationClickActionKey = "gcm.notification.click_action";
         public const string GcmNotificationCountKey = "gcm.notification.notification_count";
         public const string GcmNotificationAndroidChannelIdKey = "gcm.notification.android_channel_id";
+        public const string GcmNotificationTagKey = "gcm.notification.tag";
         public const string TextKey = "text";
         public const string SubtitleKey = "subtitle";
         public const string MessageKey = "message";
