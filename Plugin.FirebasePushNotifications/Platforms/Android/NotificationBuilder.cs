@@ -78,12 +78,12 @@ namespace Plugin.FirebasePushNotifications.Platforms
                 return true;
             }
 
-            var notificationImportance = GetNotificationImportance(data);
+            var (notificationImportance, notificationImportanceSource) = this.GetNotificationImportanceOrDefault(data);
             if (notificationImportance >= NotificationImportance.High)
             {
                 this.logger.LogDebug(
                     $"ShouldHandleNotificationReceived returns true " +
-                    $"(Reason: Notification importance '{notificationImportance}' is higher than or equal to 'High')");
+                    $"(Reason: Importance '{notificationImportance}' of {notificationImportanceSource} is higher than or equal to 'High')");
                 return true;
             }
 
@@ -97,7 +97,9 @@ namespace Plugin.FirebasePushNotifications.Platforms
             //     return true;
             // }
 
-            this.logger.LogDebug("ShouldHandleNotificationReceived returns false");
+            this.logger.LogDebug(
+                $"ShouldHandleNotificationReceived returns false " +
+                $"(Reason: Importance '{notificationImportance}' of {notificationImportanceSource} is lower than 'High')");
             return false;
         }
 
@@ -766,29 +768,30 @@ namespace Plugin.FirebasePushNotifications.Platforms
             return notificationImportance;
         }
 
-        private (NotificationImportance, string) GetNotificationImportanceOrDefault(IDictionary<string, object> data)
+        /// <summary>
+        /// Gets the importance which decides if a notification is displayed while the app runs in foreground.
+        /// The priority flag in <paramref name="data"/> takes precedence over the importance of the notification channel.
+        /// </summary>
+        private (NotificationImportance Importance, string Source) GetNotificationImportanceOrDefault(IDictionary<string, object> data)
         {
-            string notificationImportanceSource;
-
-            if (GetNotificationImportance(data) is not NotificationImportance notificationImportance)
+            if (GetNotificationImportance(data) is NotificationImportance notificationImportance)
             {
-                notificationImportance = this.options.Android.DefaultNotificationImportance;
-                notificationImportanceSource = nameof(this.options.Android.DefaultNotificationImportance);
-            }
-            else
-            {
-                notificationImportanceSource = $"notification '{Constants.PriorityKey}' flag";
+                return (notificationImportance, $"data key '{Constants.PriorityKey}'");
             }
 
-            return (notificationImportance, notificationImportanceSource);
+            if (Build.VERSION.SdkInt >= BuildVersionCodes.O &&
+                this.GetNotificationChannelOrDefault(data) is NotificationChannel notificationChannel)
+            {
+                return (notificationChannel.Importance, $"notification channel '{notificationChannel.Id}'");
+            }
+
+            return (this.options.Android.DefaultNotificationImportance, nameof(this.options.Android.DefaultNotificationImportance));
         }
 
-        private static NotificationImportance GetNotificationImportance(string priorityValue)
+        private static NotificationImportance? GetNotificationImportance(string priorityValue)
         {
             switch (priorityValue?.ToLowerInvariant())
             {
-                case "unspecified":
-                    return NotificationImportance.Unspecified;
                 case "none":
                     return NotificationImportance.None;
                 case "min":
@@ -802,7 +805,7 @@ namespace Plugin.FirebasePushNotifications.Platforms
                 case "max":
                     return NotificationImportance.Max;
                 default:
-                    return NotificationImportance.Default;
+                    return null;
             }
         }
 
