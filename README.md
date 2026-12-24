@@ -21,6 +21,17 @@ Use the following command to install Plugin.FirebasePushNotifications using NuGe
 
     PM> Install-Package Plugin.FirebasePushNotifications
 
+### Supported Platforms
+
+The minimum iOS version is defined by the Firebase SDK, which differs between .NET 9 (Firebase 11) and .NET 10 (Firebase 12).
+
+| Target framework | Minimum Android version | Minimum iOS version |
+|------------------|-------------------------|---------------------|
+| .NET 9           | 7.0 (API level 24)      | 13.0                |
+| .NET 10          | 7.0 (API level 24)      | 15.0                |
+
+Set `SupportedOSPlatformVersion` in the .csproj file of your app to these versions or higher.
+
 ## Setup
 
 ### Setup Firebase Push Notifications
