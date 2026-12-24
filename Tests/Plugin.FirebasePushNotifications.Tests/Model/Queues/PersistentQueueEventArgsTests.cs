@@ -200,9 +200,9 @@ namespace Plugin.FirebasePushNotifications.Tests.Model.Queues
             data.Should().HaveCount(7);
             data["title"].Should().Be("Hello");
             data["flag"].Should().Be(true);
-            data["id"].Should().Be(42L);
-            data["google.sent_time"].Should().Be(1750000000000L);
-            data["ratio"].Should().Be(0.5d);
+            data["id"].Should().BeOfType<long>().Which.Should().Be(42L);
+            data["google.sent_time"].Should().BeOfType<long>().Which.Should().Be(1750000000000L);
+            data["ratio"].Should().BeOfType<double>().Which.Should().Be(0.5d);
             data["date"].Should().Be("2025-06-05T06:00:58Z");
             data["empty"].Should().BeNull();
 
