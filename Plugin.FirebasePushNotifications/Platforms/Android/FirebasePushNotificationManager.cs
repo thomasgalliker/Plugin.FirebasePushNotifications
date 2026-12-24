@@ -170,13 +170,16 @@ namespace Plugin.FirebasePushNotifications.Platforms
                 return;
             }
 
-            if (string.Equals(intent.Action, Intent.ActionMain, StringComparison.InvariantCultureIgnoreCase))
+            var extras = intent.GetExtrasDict();
+
+            if (string.Equals(intent.Action, Intent.ActionMain, StringComparison.InvariantCultureIgnoreCase) &&
+                !extras.ContainsKey(Constants.ActionNotificationIdKey))
             {
-                // Don't process the intent if intent action is android.intent.action.MAIN
+                // Don't process the intent if intent action is android.intent.action.MAIN,
+                // unless it was created by NotificationBuilder while the app was closed.
                 return;
             }
 
-            var extras = intent.GetExtrasDict();
             this.logger.LogDebug(
                 $"ProcessIntent: activity.Type={activityType.Name}, intent.Flags=[{intent.Flags}], intent.Extras=[{extras.ToDebugString()}]");
 
