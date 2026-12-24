@@ -192,7 +192,8 @@ The following table illustrates some use cases with different message types, pri
 
 | Message Type         | Data Payload       | OS      | App State  | Notification Channel | Behavior                                                                    |
 |----------------------|--------------------|---------|------------|----------------------|-----------------------------------------------------------------------------|
-| Notification message | -                  | Android | Foreground |                      | `NotificationReceived` event is fired                                       |
+| Notification message | -                  | Android | Foreground | `Importance=Default` | `NotificationReceived` event is fired                                       |
+| Notification message | -                  | Android | Foreground | `Importance=High`    | `NotificationReceived` event is fired + System notification popup           |
 | Notification message | -                  | iOS     | Foreground |                      | `NotificationReceived` event is fired                                       |
 | Notification message | `priority: "low"`  | Android | Foreground |                      | `NotificationReceived` event is fired                                       |
 | Notification message | `priority: "low"`  | iOS     | Foreground |                      | `NotificationReceived` event is fired                                       |
@@ -218,6 +219,9 @@ The following table illustrates some use cases with different message types, pri
 iOS._
 
 *) _Notification channels exist on Android since Android 8.0 (API level 26)._
+
+*) _The `priority` flag in the data payload takes precedence over the importance of the notification channel if the app
+runs in foreground. The importance of the notification channel decides if there is no `priority` flag._
 
 ### Topics
 

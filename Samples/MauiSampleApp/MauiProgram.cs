@@ -37,8 +37,8 @@ namespace MauiSampleApp
                     // Demo: Configure the activity which receives the push notifications.
                     // o.Android.NotificationActivityType = typeof(MainActivity);
 
-                    // Demo: Set the default notification importance to 'high'.
-                    //       This has the same effect as the 'priority' flag sent in the data portion of the notification message.
+                    // Demo: Set the importance of the default notification channel to 'high'.
+                    //       Notifications in this channel are also displayed if the app runs in foreground.
                     // o.Android.DefaultNotificationImportance = NotificationImportance.High;
 
                     // Demo: Use notification channels and notification channel groups.

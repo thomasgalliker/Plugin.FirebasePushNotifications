@@ -80,11 +80,14 @@ namespace Plugin.FirebasePushNotifications.Platforms
 
         /// <summary>
         /// The notification importance used in following cases:
-        /// - If the notification data does not contain any "priority" flags.
-        /// - As notification importance for the default notification channel.
-        /// Default value: <c>NotificationImportance.High</c>
+        /// - As notification importance for the default notification channel, if it is created by this library.
+        /// - If the notification data does not contain any "priority" flags and notification channels are not available (Android 7.1 and lower).
+        /// Default value: <c>NotificationImportance.Default</c>
         /// </summary>
-        public NotificationImportance DefaultNotificationImportance { get; set; } = NotificationImportance.High;
+        /// <remarks>
+        /// The importance of an existing notification channel cannot be raised. Changing this value only affects new app installations.
+        /// </remarks>
+        public NotificationImportance DefaultNotificationImportance { get; set; } = NotificationImportance.Default;
 
         public int? DefaultIconResource { get; set; }
 
