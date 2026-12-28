@@ -16,6 +16,9 @@ namespace Plugin.FirebasePushNotifications
     [Preserve(AllMembers = true)]
     public interface IFirebasePushNotification
     {
+        private const string HandleMethodObsoleteMessage =
+            "This method is only intended for internal use. It will be removed from IFirebasePushNotification in version 5.0.";
+
         /// <summary>
         /// Gets the singleton instance of <see cref="IFirebasePushNotification"/>.
         /// </summary>
@@ -35,12 +38,40 @@ namespace Plugin.FirebasePushNotifications
         /// </remarks>
         void ClearQueues();
 
+        /// <summary>
+        /// Processes a received notification and raises <see cref="NotificationReceived"/>.
+        /// </summary>
+        /// <remarks>
+        /// This method is only intended for internal use. It will be removed from this interface in version 5.0.
+        /// </remarks>
+        [Obsolete(HandleMethodObsoleteMessage)]
         void HandleNotificationReceived(IDictionary<string, object> data);
 
+        /// <summary>
+        /// Processes a tapped notification action and raises <see cref="NotificationAction"/>.
+        /// </summary>
+        /// <remarks>
+        /// This method is only intended for internal use. It will be removed from this interface in version 5.0.
+        /// </remarks>
+        [Obsolete(HandleMethodObsoleteMessage)]
         void HandleNotificationAction(IDictionary<string, object> data, string categoryId, string actionId, NotificationCategoryType notificationCategoryType);
 
+        /// <summary>
+        /// Processes a deleted notification and raises <see cref="NotificationDeleted"/>.
+        /// </summary>
+        /// <remarks>
+        /// This method is only intended for internal use. It will be removed from this interface in version 5.0.
+        /// </remarks>
+        [Obsolete(HandleMethodObsoleteMessage)]
         void HandleNotificationDeleted(IDictionary<string, object> data);
 
+        /// <summary>
+        /// Stores the new token and raises <see cref="TokenRefreshed"/>.
+        /// </summary>
+        /// <remarks>
+        /// This method is only intended for internal use. It will be removed from this interface in version 5.0.
+        /// </remarks>
+        [Obsolete(HandleMethodObsoleteMessage)]
         void HandleTokenRefresh(string token);
 
 #if ANDROID
@@ -97,27 +128,27 @@ namespace Plugin.FirebasePushNotifications
         /// <summary>
         /// Subscribe to <paramref name="topic"/>.
         /// </summary>
-        void SubscribeTopic(string topic);
+        Task SubscribeTopicAsync(string topic);
 
         /// <summary>
         /// Subscribe to list of <paramref name="topics"/>.
         /// </summary>
-        void SubscribeTopics(string[] topics);
+        Task SubscribeTopicsAsync(string[] topics);
 
         /// <summary>
         /// Unsubscribe from <paramref name="topic"/>.
         /// </summary>
-        void UnsubscribeTopic(string topic);
+        Task UnsubscribeTopicAsync(string topic);
 
         /// <summary>
         /// Unsubscribe from list of <paramref name="topics"/>.
         /// </summary>
-        void UnsubscribeTopics(string[] topics);
+        Task UnsubscribeTopicsAsync(string[] topics);
 
         /// <summary>
         /// Unsubscribe all topics.
         /// </summary>
-        void UnsubscribeAllTopics();
+        Task UnsubscribeAllTopicsAsync();
 
         /// <summary>
         /// Register for push notifications.

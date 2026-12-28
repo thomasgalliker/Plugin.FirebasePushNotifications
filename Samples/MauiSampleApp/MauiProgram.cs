@@ -7,6 +7,7 @@ using Plugin.FirebasePushNotifications;
 using Plugin.FirebasePushNotifications.Model.Queues;
 using MauiSampleApp.Services.Logging;
 using NLog.Extensions.Logging;
+using Superdev.Maui;
 
 #if ANDROID
 using Android.App;
@@ -36,8 +37,8 @@ namespace MauiSampleApp
                     // Demo: Configure the activity which receives the push notifications.
                     // o.Android.NotificationActivityType = typeof(MainActivity);
 
-                    // Demo: Set the default notification importance to 'high'.
-                    //       This has the same effect as the 'priority' flag sent in the data portion of the notification message.
+                    // Demo: Set the importance of the default notification channel to 'high'.
+                    //       Notifications in this channel are also displayed if the app runs in foreground.
                     // o.Android.DefaultNotificationImportance = NotificationImportance.High;
 
                     // Demo: Use notification channels and notification channel groups.
@@ -66,6 +67,7 @@ namespace MauiSampleApp
                     // o.iOS.iOS18Workaround.Enable = true;
 #endif
                 })
+                .UseSuperdevMaui()
                 .ConfigureFonts(fonts =>
                 {
                     fonts.AddFont("IBMPlexSans-Regular.ttf", "IBMPlexSans");

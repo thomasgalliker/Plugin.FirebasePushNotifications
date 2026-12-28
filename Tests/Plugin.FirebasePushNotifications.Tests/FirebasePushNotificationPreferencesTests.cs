@@ -1,4 +1,4 @@
-﻿using FluentAssertions;
+﻿using AwesomeAssertions;
 using Microsoft.Maui.Storage;
 using Moq;
 using Moq.AutoMock;
@@ -106,6 +106,54 @@ namespace Plugin.FirebasePushNotifications.Tests
             });
             preferencesMock.Verify(p => p.Get<string>(key, null, null), Times.Once);
             preferencesMock.VerifyNoOtherCalls();
+        }
+
+        [Fact]
+        public void Get_SubscribedTopicsWrittenByV3_Restored()
+        {
+            // Arrange
+            var key = Constants.Preferences.SubscribedTopicsKey;
+
+            var preferencesMock = this.autoMocker.GetMock<IPreferences>();
+            preferencesMock.Setup(p => p.Get<string>(key, null, null))
+                .Returns("[\"topic1\",\"topic2\"]");
+
+            var firebasePushNotificationPreferences = this.autoMocker.CreateInstance<FirebasePushNotificationPreferences>();
+
+            // Act
+            var value = firebasePushNotificationPreferences.Get<string[]>(key);
+
+            // Assert
+            value.Should().Equal("topic1", "topic2");
+        }
+
+        [Fact]
+        public void Get_NotificationCategoriesWrittenByV3_Restored()
+        {
+            // Arrange
+            var key = Constants.Preferences.NotificationCategoriesKey;
+
+            var preferencesMock = this.autoMocker.GetMock<IPreferences>();
+            preferencesMock.Setup(p => p.Get<string>(key, null, null))
+                .Returns(
+                    "[{\"categoryId\":\"cat1\",\"actions\":[" +
+                    "{\"id\":\"accept\",\"title\":\"Accept\",\"type\":1,\"icon\":\"ic_ok\"}," +
+                    "{\"id\":\"decline\",\"title\":\"Decline\",\"type\":3,\"icon\":null}],\"type\":0}]");
+
+            var firebasePushNotificationPreferences = this.autoMocker.CreateInstance<FirebasePushNotificationPreferences>();
+
+            // Act
+            var value = firebasePushNotificationPreferences.Get<NotificationCategory[]>(key);
+
+            // Assert
+            value.Should().BeEquivalentTo(new[]
+            {
+                new NotificationCategory("cat1", new[]
+                {
+                    new NotificationAction("accept", "Accept", NotificationActionType.Foreground, "ic_ok"),
+                    new NotificationAction("decline", "Decline", NotificationActionType.Destructive),
+                }),
+            });
         }
 
         [Fact]
