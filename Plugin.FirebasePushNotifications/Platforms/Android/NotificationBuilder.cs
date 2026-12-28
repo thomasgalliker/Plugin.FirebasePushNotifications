@@ -177,8 +177,7 @@ namespace Plugin.FirebasePushNotifications.Platforms
 
             var smallIconResource = this.GetSmallIconResource(data, context);
 
-            // TODO: Refactor this to avoid collisions!
-            var requestCode = Rng.NextInt();
+            var requestCode = CreateRequestCode();
 
             var pendingIntent = PendingIntent.GetActivity(context, requestCode, launchIntent,
                 PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable);
@@ -283,7 +282,7 @@ namespace Plugin.FirebasePushNotifications.Platforms
                             extras.PutString(Constants.NotificationCategoryKey, notificationCategory.CategoryId);
                             extras.PutString(Constants.NotificationActionId, notificationAction.Id);
 
-                            var aRequestCode = Guid.NewGuid().GetHashCode();
+                            var actionRequestCode = CreateRequestCode();
 
                             Intent actionIntent;
                             PendingIntent pendingActionIntent;
@@ -297,14 +296,14 @@ namespace Plugin.FirebasePushNotifications.Platforms
                                     actionIntent.SetFlags(intentActivityFlags);
                                 }
 
-                                pendingActionIntent = PendingIntent.GetActivity(context, aRequestCode, actionIntent,
+                                pendingActionIntent = PendingIntent.GetActivity(context, actionRequestCode, actionIntent,
                                     PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable);
                             }
                             else
                             {
                                 actionIntent = new Intent(context, typeof(PushNotificationActionReceiver));
                                 actionIntent.PutExtras(extras);
-                                pendingActionIntent = PendingIntent.GetBroadcast(context, aRequestCode, actionIntent,
+                                pendingActionIntent = PendingIntent.GetBroadcast(context, actionRequestCode, actionIntent,
                                     PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable);
                             }
 
@@ -754,6 +753,17 @@ namespace Plugin.FirebasePushNotifications.Platforms
             // Notifications with the same tag replace each other.
             // Without id and tag, each notification is displayed separately.
             return notificationTag != null ? 0 : Rng.NextInt();
+        }
+
+        /// <summary>
+        /// Creates a request code which distinguishes the pending intents of all displayed notifications.
+        /// </summary>
+        private static int CreateRequestCode()
+        {
+            // Android ignores the extras when it compares pending intents. Two pending intents with the same request code
+            // would therefore share the same notification data. Random numbers are used instead of a counter
+            // because notifications can outlive the app process, while a counter would restart and repeat its values.
+            return Rng.NextInt();
         }
 
         private static string GetNotificationTag(IDictionary<string, object> data)
