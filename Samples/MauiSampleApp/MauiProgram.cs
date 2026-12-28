@@ -64,6 +64,13 @@ namespace MauiSampleApp
                     // o.iOS.FirebaseOptions = new Firebase.Core.Options("appId", "senderId");
 
                     // o.iOS.PresentationOptions = UNNotificationPresentationOptions.Banner;
+
+                    // Demo: Decide for each notification how it is presented if the app runs in foreground.
+                    // o.iOS.PresentationOptionsSelector = (data, presentationOptions) =>
+                    //     data.ContainsKey("priority")
+                    //         ? presentationOptions
+                    //         : UNNotificationPresentationOptions.List | UNNotificationPresentationOptions.Banner;
+
                     // o.iOS.iOS18Workaround.Enable = true;
 #endif
                 })

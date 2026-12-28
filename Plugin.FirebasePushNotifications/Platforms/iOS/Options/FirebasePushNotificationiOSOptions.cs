@@ -21,6 +21,29 @@ namespace Plugin.FirebasePushNotifications.Platforms
         public UNNotificationPresentationOptions PresentationOptions { get; set; } = UNNotificationPresentationOptions.None;
 
         /// <summary>
+        /// Decides for each notification received in foreground mode how it is presented.
+        /// The parameters are the notification data and the presentation options calculated
+        /// from <see cref="PresentationOptions"/> and the priority flag.
+        /// The returned presentation options are used to present the notification.
+        /// Default: <c>null</c> (the calculated presentation options are used).
+        /// </summary>
+        /// <remarks>
+        /// The selector is called on the main thread and must return quickly.
+        /// It is also called for local notifications.
+        /// If it throws an exception, the calculated presentation options are used.
+        /// </remarks>
+        /// <example>
+        /// Display all notifications which do not contain a priority flag:
+        /// <code>
+        /// o.iOS.PresentationOptionsSelector = (data, presentationOptions) =>
+        ///     data.ContainsKey("priority")
+        ///         ? presentationOptions
+        ///         : UNNotificationPresentationOptions.List | UNNotificationPresentationOptions.Banner;
+        /// </code>
+        /// </example>
+        public Func<IDictionary<string, object>, UNNotificationPresentationOptions, UNNotificationPresentationOptions> PresentationOptionsSelector { get; set; }
+
+        /// <summary>
         /// Workaround for
         /// https://github.com/thomasgalliker/Plugin.FirebasePushNotifications/issues/70
         /// </summary>

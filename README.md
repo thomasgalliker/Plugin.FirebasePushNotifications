@@ -225,6 +225,13 @@ runs in foreground. The importance of the notification channel decides if there 
 
 #### Customize Notifications
 
+Android and iOS give apps different control over received notifications:
+
+|                                   | Android                        | iOS                                                                  |
+|-----------------------------------|--------------------------------|----------------------------------------------------------------------|
+| Decide if a notification is shown | Foreground, background, closed | Foreground only                                                      |
+| Change title, body, icon, etc.    | Foreground, background, closed | Requires a Notification Service Extension (not part of this library) |
+
 ##### Android
 
 Derive from `NotificationBuilder` and override one of these methods:
@@ -264,6 +271,31 @@ builder.Services.AddSingleton<INotificationBuilder, CustomNotificationBuilder>()
 ```
 
 Set `IFirebasePushNotification.NotificationBuilder` to replace the notification builder while the app is running.
+
+##### iOS
+
+Use `PresentationOptions` to define how notifications without `priority` flag are presented if the app runs in
+foreground. Use `PresentationOptionsSelector` to decide for each notification:
+
+```csharp
+.UseFirebasePushNotifications(o =>
+{
+#if IOS
+    o.iOS.PresentationOptionsSelector = (data, presentationOptions) =>
+        data.ContainsKey("priority")
+            ? presentationOptions
+            : UNNotificationPresentationOptions.List | UNNotificationPresentationOptions.Banner;
+#endif
+})
+```
+
+Return `UNNotificationPresentationOptions.None` to hide the notification. The `NotificationReceived` event is still
+raised.
+
+iOS displays the original content of the notification. Use `title-loc-key` and `loc-key` in the `aps.alert` payload to
+translate title and body. All other changes require a
+[Notification Service Extension](https://developer.apple.com/documentation/usernotifications/modifying-content-in-newly-delivered-notifications)
+in your app.
 
 ### Topics
 
