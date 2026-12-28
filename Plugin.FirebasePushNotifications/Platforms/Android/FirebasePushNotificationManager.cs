@@ -16,6 +16,7 @@ namespace Plugin.FirebasePushNotifications.Platforms
     public class FirebasePushNotificationManager : FirebasePushNotificationManagerBase, IFirebasePushNotification
     {
         private readonly INotificationChannels notificationChannels;
+        private INotificationBuilder notificationBuilder;
 
         internal FirebasePushNotificationManager(
             ILogger<FirebasePushNotificationManager> logger,
@@ -291,7 +292,12 @@ namespace Plugin.FirebasePushNotifications.Platforms
             //}
         }
 
-        public INotificationBuilder NotificationBuilder { get; set; }
+        /// <inheritdoc />
+        public INotificationBuilder NotificationBuilder
+        {
+            get => this.notificationBuilder;
+            set => this.notificationBuilder = value ?? throw new ArgumentNullException(nameof(value));
+        }
 
         /// <inheritdoc />
         public async Task SubscribeTopicsAsync(string[] topics)

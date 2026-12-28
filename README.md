@@ -223,6 +223,48 @@ iOS._
 *) _The `priority` flag in the data payload takes precedence over the importance of the notification channel if the app
 runs in foreground. The importance of the notification channel decides if there is no `priority` flag._
 
+#### Customize Notifications
+
+##### Android
+
+Derive from `NotificationBuilder` and override one of these methods:
+
+- `ShouldHandleNotificationReceived` decides if a notification is displayed.
+- `OnNotificationReceived` displays the notification. Change `data` before calling the base method to change the content.
+- `OnBuildNotification` gives access to the `NotificationCompat.Builder`, e.g. to add a custom style.
+
+```csharp
+public class CustomNotificationBuilder : NotificationBuilder
+{
+    public CustomNotificationBuilder(
+        ILogger<NotificationBuilder> logger,
+        INotificationChannels notificationChannels,
+        FirebasePushNotificationOptions options)
+        : base(logger, notificationChannels, options)
+    {
+    }
+
+    public override void OnNotificationReceived(IDictionary<string, object> data)
+    {
+        data["title"] = "Custom title";
+        data["body"] = "Custom body";
+
+        base.OnNotificationReceived(data);
+    }
+}
+```
+
+Register the notification builder in `MauiProgram.cs`. This way, it is also used if a notification is received while the
+app is closed.
+
+```csharp
+#if ANDROID
+builder.Services.AddSingleton<INotificationBuilder, CustomNotificationBuilder>();
+#endif
+```
+
+Set `IFirebasePushNotification.NotificationBuilder` to replace the notification builder while the app is running.
+
 ### Topics
 
 The most common way of sending push notifications is by targeting notification message directly to push tokens.
