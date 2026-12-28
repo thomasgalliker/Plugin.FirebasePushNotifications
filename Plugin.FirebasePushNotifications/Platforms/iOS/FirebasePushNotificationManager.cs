@@ -383,6 +383,7 @@ namespace Plugin.FirebasePushNotifications.Platforms
 
             var data = notification.Request.Content.UserInfo.GetParameters();
             var notificationPresentationOptions = GetNotificationPresentationOptions(data, this.options.iOS.PresentationOptions);
+            notificationPresentationOptions = this.SelectNotificationPresentationOptions(data, notificationPresentationOptions);
             this.logger.LogDebug(
                 $"WillPresentNotification: UNNotification.Request.Identifier \"{notification.Request.Identifier}\", " +
                 $"UNNotificationPresentationOptions={notificationPresentationOptions}");
@@ -390,6 +391,27 @@ namespace Plugin.FirebasePushNotifications.Platforms
             this.HandleNotificationReceived(data);
 
             completionHandler(notificationPresentationOptions);
+        }
+
+        /// <summary>
+        /// Applies <see cref="FirebasePushNotificationiOSOptions.PresentationOptionsSelector"/> (if there is any).
+        /// </summary>
+        private UNNotificationPresentationOptions SelectNotificationPresentationOptions(IDictionary<string, object> data, UNNotificationPresentationOptions notificationPresentationOptions)
+        {
+            if (this.options.iOS.PresentationOptionsSelector is not { } presentationOptionsSelector)
+            {
+                return notificationPresentationOptions;
+            }
+
+            try
+            {
+                return presentationOptionsSelector(data, notificationPresentationOptions);
+            }
+            catch (Exception ex)
+            {
+                this.logger.LogError(ex, $"{nameof(FirebasePushNotificationiOSOptions.PresentationOptionsSelector)} failed with exception");
+                return notificationPresentationOptions;
+            }
         }
 
         private static UNNotificationPresentationOptions GetNotificationPresentationOptions(IDictionary<string, object> data, UNNotificationPresentationOptions notificationPresentationOptions)

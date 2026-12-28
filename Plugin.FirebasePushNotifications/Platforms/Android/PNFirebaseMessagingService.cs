@@ -21,14 +21,12 @@ namespace Plugin.FirebasePushNotifications.Platforms
 
         private readonly ILogger logger;
         private readonly FirebasePushNotificationManager firebasePushNotification;
-        private readonly INotificationBuilder notificationBuilder;
 
         public PNFirebaseMessagingService()
         {
             this.logger = IPlatformApplication.Current.Services.GetService<ILogger<PNFirebaseMessagingService>>();
 
             this.firebasePushNotification = (FirebasePushNotificationManager)IFirebasePushNotification.Current;
-            this.notificationBuilder = IPlatformApplication.Current.Services.GetService<INotificationBuilder>();
         }
 
         public override void HandleIntent(Intent intent)
@@ -125,7 +123,8 @@ namespace Plugin.FirebasePushNotifications.Platforms
             var data = intent.GetExtrasDict();
             data.Remove("com.google.firebase.iid.WakeLockHolder.wakefulintent");
 
-            var handleNotification = this.notificationBuilder.ShouldHandleNotificationReceived(data);
+            var notificationBuilder = this.firebasePushNotification.NotificationBuilder;
+            var handleNotification = notificationBuilder.ShouldHandleNotificationReceived(data);
 
             var isAppInForeground = AppHelper.IsAppForeground();
             if (isAppInForeground || handleNotification == false)
@@ -135,7 +134,7 @@ namespace Plugin.FirebasePushNotifications.Platforms
 
             if (handleNotification)
             {
-                this.notificationBuilder.OnNotificationReceived(data);
+                notificationBuilder.OnNotificationReceived(data);
             }
         }
 

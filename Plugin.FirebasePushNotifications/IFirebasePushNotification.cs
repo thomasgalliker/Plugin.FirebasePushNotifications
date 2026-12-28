@@ -87,7 +87,9 @@ namespace Plugin.FirebasePushNotifications
         /// <summary>
         /// The notification builder receives notification data, modifies notification messages,
         /// customizes notification feedback and provides user actions.
+        /// Default: The <see cref="INotificationBuilder"/> registered in the service collection.
         /// </summary>
+        /// <exception cref="ArgumentNullException">The value is <c>null</c>.</exception>
         public INotificationBuilder NotificationBuilder { get; set; }
 #endif
 
