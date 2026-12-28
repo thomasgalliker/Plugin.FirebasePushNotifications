@@ -3,6 +3,7 @@ using Android.Content;
 using Android.OS;
 using Firebase.Messaging;
 using Microsoft.Extensions.Logging;
+using Plugin.FirebasePushNotifications.Utils;
 
 namespace Plugin.FirebasePushNotifications.Platforms
 {
@@ -19,15 +20,13 @@ namespace Plugin.FirebasePushNotifications.Platforms
         private const string ExtraToken = "token";
 
         private readonly ILogger logger;
-        private readonly IFirebasePushNotification firebasePushNotification;
-        private readonly INotificationBuilder notificationBuilder;
+        private readonly FirebasePushNotificationManager firebasePushNotification;
 
         public PNFirebaseMessagingService()
         {
             this.logger = IPlatformApplication.Current.Services.GetService<ILogger<PNFirebaseMessagingService>>();
 
-            this.firebasePushNotification = IFirebasePushNotification.Current;
-            this.notificationBuilder = IPlatformApplication.Current.Services.GetService<INotificationBuilder>();
+            this.firebasePushNotification = (FirebasePushNotificationManager)IFirebasePushNotification.Current;
         }
 
         public override void HandleIntent(Intent intent)
@@ -124,17 +123,23 @@ namespace Plugin.FirebasePushNotifications.Platforms
             var data = intent.GetExtrasDict();
             data.Remove("com.google.firebase.iid.WakeLockHolder.wakefulintent");
 
-            if (this.notificationBuilder.ShouldHandleNotificationReceived(data))
-            {
-                this.notificationBuilder.OnNotificationReceived(data);
-            }
-            else
+            var notificationBuilder = this.firebasePushNotification.NotificationBuilder;
+            var handleNotification = notificationBuilder.ShouldHandleNotificationReceived(data);
+
+            var isAppInForeground = AppHelper.IsAppForeground();
+            if (isAppInForeground || handleNotification == false)
             {
                 this.firebasePushNotification.HandleNotificationReceived(data);
+            }
+
+            if (handleNotification)
+            {
+                notificationBuilder.OnNotificationReceived(data);
             }
         }
 
         // TODO: Check if this code is still needed or if it can be removed.
+        /*
         private void OnMessageReceived(RemoteMessage remoteMessage)
         {
             this.logger.LogDebug("OnMessageReceived");
@@ -237,7 +242,7 @@ namespace Plugin.FirebasePushNotifications.Platforms
             }
 
             this.firebasePushNotification.HandleNotificationReceived(data);
-        }
+        }*/
 
         private void HandleTokenIntent(Intent intent)
         {
